@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ThermalPulse — CPU & Fan Telemetry</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+    .fan-spin { animation: spin var(--spin-dur, 2s) linear infinite; }
+  </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen font-sans antialiased">
+  <div class="max-w-6xl mx-auto px-4 py-6 space-y-6">
+
+    <!-- Header -->
+    <header class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
+      <div>
+        <h1 class="text-2xl font-bold tracking-tight text-cyan-400">ThermalPulse</h1>
+        <p class="text-xs text-slate-400">Real-time Laptop CPU Temperature, Fan RPM & Process Monitor</p>
+      </div>
+      <div class="flex items-center gap-3">
+        <span id="modeBadge" class="px-3 py-1 rounded-full text-xs font-semibold bg-amber-500/20 text-amber-300 border border-amber-500/30">
+          Demo Simulation
+        </span>
+        <button id="openBridgeBtn" class="px-4 py-2 rounded-lg text-sm font-medium bg-cyan-600 hover:bg-cyan-500 transition">
+          Connect Local Bridge
+        </button>
+      </div>
+    </header>
+
+    <!-- Presets (Demo Mode) -->
+    <section id="presetBar" class="flex flex-wrap items-center gap-2">
+      <span class="text-xs uppercase tracking-wider text-slate-400 mr-2">Workload Preset:</span>
+      <button data-preset="idle" class="preset-btn px-3 py-1.5 rounded-md text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700">Idle / Browsing</button>
+      <button data-preset="render" class="preset-btn px-3 py-1.5 rounded-md text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700">Video Rendering</button>
+      <button data-preset="gaming" class="preset-btn px-3 py-1.5 rounded-md text-xs font-medium bg-slate-800 hover:bg-slate-700 border border-slate-700">Gaming / Heavy Load</button>
+      <button data-preset="throttle" class="preset-btn px-3 py-1.5 rounded-md text-xs font-medium bg-red-900/40 hover:bg-red-800/60 text-red-300 border border-red-700/50">Thermal Throttling Alert</button>
+    </section>
+
+    <!-- Telemetry Cards -->
+    <section class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="text-xs text-slate-400">CPU Temperature</div>
+        <div id="tempVal" class="text-3xl font-bold mt-1 text-emerald-400">48 °C</div>
+        <div id="tempStatus" class="text-xs text-slate-400 mt-1">Normal operating range</div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4 flex items-center justify-between">
+        <div>
+          <div class="text-xs text-slate-400">Fan Speed</div>
+          <div id="fanVal" class="text-3xl font-bold mt-1 text-cyan-400">2100 RPM</div>
+          <div id="fanStatus" class="text-xs text-slate-400 mt-1">Quiet curve</div>
+        </div>
+        <svg id="fanIcon" class="w-10 h-10 text-cyan-400 fan-spin" style="--spin-dur: 1.5s" viewBox="0 0 24 24" fill="currentColor">
+          <path d="M12 11a1 1 0 1 0 0 2 1 1 0 0 0 0-2zm0-9c2.5 0 4.5 2 4.5 4.5 0 1.4-.6 2.6-1.6 3.5h-5.8C8.1 9.1 7.5 7.9 7.5 6.5 7.5 4 9.5 2 12 2zm0 20c-2.5 0-4.5-2-4.5-4.5 0-1.4.6-2.6 1.6-3.5h5.8c1 .9 1.6 2.1 1.6 3.5 0 2.5-2 4.5-4.5 4.5zm10-10c0 2.5-2 4.5-4.5 4.5-1.4 0-2.6-.6-3.5-1.6V9.1c.9-1 2.1-1.6 3.5-1.6 2.5 0 4.5 2 4.5 4.5zM2 12c0-2.5 2-4.5 4.5-4.5 1.4 0 2.6.6 3.5 1.6v5.8c-.9 1-2.1 1.6-3.5 1.6C4 16.5 2 14.5 2 12z"/>
+        </svg>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="text-xs text-slate-400">CPU Load</div>
+        <div id="loadVal" class="text-3xl font-bold mt-1 text-indigo-400">18%</div>
+        <div class="w-full bg-slate-800 h-1.5 rounded-full mt-2 overflow-hidden">
+          <div id="loadBar" class="bg-indigo-500 h-full transition-all" style="width: 18%"></div>
+        </div>
+      </div>
+      <div class="bg-slate-900 border border-slate-800 rounded-xl p-4">
+        <div class="text-xs text-slate-400">Thermal Headroom (TjMax 100°C)</div>
+        <div id="headroomVal" class="text-3xl font-bold mt-1 text-slate-200">52 °C</div>
+        <div class="text-xs text-slate-400 mt-1">Buffer before throttling</div>
+      </div>
+    </section>
+
+    <!-- Rolling Chart -->
+    <section class="bg-slate-900 border border-slate-800 rounded-xl p-4">
